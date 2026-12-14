@@ -1,0 +1,139 @@
+name: Build Windows EXE & Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    name: Build Windows Desktop (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install backend & desktop build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r desktop/requirements-desktop.txt
+
+      - name: Verify Python syntax before bundling
+        run: |
+          python -m compileall -q backend desktop run_desktop.py run_backend.py
+
+      - name: Build Windows Executable via PyInstaller
+        run: |
+          pyinstaller --clean --noconfirm desktop/build_desktop.spec
+
+      - name: Package Windows Release Folder
+        shell: pwsh
+        run: |
+          Copy-Item -Path ".env.example" -Destination "dist/FBMarketplaceAIAgent/.env.example" -Force
+          Copy-Item -Path "desktop/install_playwright_browser.bat" -Destination "dist/FBMarketplaceAIAgent/install_playwright_browser.bat" -Force
+          Copy-Item -Path "DEPLOYMENT_GUIDE.md" -Destination "dist/FBMarketplaceAIAgent/README.md" -Force
+          Compress-Archive -Path "dist/FBMarketplaceAIAgent/*" -DestinationPath "FBMarketplaceAIAgent-Windows-x64.zip" -Force
+
+      - name: Upload Windows EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FBMarketplaceAIAgent-Windows-EXE
+          path: FBMarketplaceAIAgent-Windows-x64.zip
+          retention-days: 30
+
+  build-android-apk:
+    name: Build Android App (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor dependencies & generate Android project
+        working-directory: mobile_android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Enable Cleartext HTTP traffic for LAN PC/VPS Backend
+        working-directory: mobile_android
+        run: |
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          txt = manifest.read_text(encoding="utf-8")
+          if "usesCleartextTraffic" not in txt:
+              txt = txt.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+              manifest.write_text(txt, encoding="utf-8")
+          print("AndroidManifest.xml updated with usesCleartextTraffic=true")
+          PYEOF
+
+      - name: Build Android APK (Debug & Release-Unsigned)
+        working-directory: mobile_android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease
+
+      - name: Collect APK files
+        run: |
+          mkdir -p android_release
+          cp mobile_android/android/app/build/outputs/apk/debug/app-debug.apk android_release/FBMarketplaceAIAgent-debug.apk
+          if [ -f mobile_android/android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            cp mobile_android/android/app/build/outputs/apk/release/app-release-unsigned.apk android_release/FBMarketplaceAIAgent-release-unsigned.apk
+          fi
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FBMarketplaceAIAgent-Android-APK
+          path: android_release/*.apk
+          retention-days: 30
+
+  publish-github-release:
+    name: Publish GitHub Release (on v* tags)
+    needs: [ build-windows-exe, build-android-apk ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: FBMarketplaceAIAgent-Windows-EXE
+          path: release_assets
+
+      - name: Download Android Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: FBMarketplaceAIAgent-Android-APK
+          path: release_assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release_assets/*
+          generate_release_notes: true
