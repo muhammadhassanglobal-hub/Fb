@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Autonomous FB Marketplace AI Agent — Control Center</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">FB</div>
+        <div>
+          <div class="brand-title">Marketplace AI Agent</div>
+          <div class="brand-sub">Non-Claude Autonomous Engine</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-target="viewCommandCenter">
+          <span>Command Center & Logs</span>
+        </button>
+        <button class="nav-btn" data-target="viewVisionUploader">
+          <span>AI Vision & Bulk Upload</span>
+        </button>
+        <button class="nav-btn" data-target="viewListingsQueue">
+          <span>Listings & Approvals</span>
+          <span class="nav-badge" id="navPendingBadge">0</span>
+        </button>
+        <button class="nav-btn" data-target="viewAccountsManager">
+          <span>Multi-Account Stealth</span>
+        </button>
+        <button class="nav-btn" data-target="viewSchedulerIntel">
+          <span>Daily Cron & Pricing AI</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="font-weight:700;color:#38bdf8;margin-bottom:0.25rem;">Anti-Ban Protection Active</div>
+        <div style="color:#94a3b8;">Isolated Profiles • EXIF & dHash Modifier • Human Bezier Delays</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 style="font-size:1.12rem;font-weight:700;">Autonomous Social Commerce Dashboard</h1>
+          <p style="font-size:0.77rem;color:#94a3b8;">Multi-City Publishing • Competitor Intelligence • Messenger COD Leads</p>
+        </div>
+
+        <div class="topbar-controls">
+          <button type="button" class="btn btn-ghost" id="openApiKeysModalBtn">API Keys</button>
+          <select id="llmProviderSelect" style="width:auto;" aria-label="AI Engine Selector">
+            <option value="openrouter">OpenRouter (Primary AI)</option>
+            <option value="gemini">Gemini 2.5 Flash / Pro</option>
+            <option value="openai">OpenAI GPT-4o / o3-mini</option>
+            <option value="ollama">Ollama (Qwen2.5-VL / DeepSeek)</option>
+          </select>
+
+          <div class="mode-pill">
+            <button type="button" id="modeApprovalBtn" class="active-approval">Approval Mode</button>
+            <button type="button" id="modeAutopilotBtn">Auto-Pilot Mode</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- VIEW 1: COMMAND CENTER & LIVE WEBSOCKET LOGS -->
+        <section id="viewCommandCenter" class="view-section active">
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Active FB Listings</div>
+              <div class="kpi-value" id="kpiActiveListings">0</div>
+              <div class="kpi-sub">Live across target cities</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Pending Approval Drafts</div>
+              <div class="kpi-value" id="kpiPendingApprovals" style="color:#fbbf24;">0</div>
+              <div class="kpi-sub">Ready for 1-click review</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Total Views / Saves</div>
+              <div class="kpi-value" id="kpiTotalViews" style="color:#38bdf8;">0 / 0</div>
+              <div class="kpi-sub">Synced daily at 08:00 AM</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Daily Rate-Limit Quota</div>
+              <div class="kpi-value" id="kpiDailyQuota" style="color:#10b981;">0 / 0</div>
+              <div class="kpi-sub">Safe human-paced capacity</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Serious COD Buyer Leads</div>
+              <div class="kpi-value" id="kpiSeriousLeads" style="color:#c084fc;">0</div>
+              <div class="kpi-sub">Phone & address captured</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <div style="display:flex;align-items:center;gap:0.65rem;">
+                <span class="section-title">Live Playwright Stealth Browser & Cron Logs</span>
+                <span id="wsConnectionBadge" class="badge badge-pending">CONNECTING...</span>
+              </div>
+              <div style="display:flex;gap:0.5rem;align-items:center;">
+                <select id="logLevelSelect" style="width:auto;">
+                  <option value="ALL">All Levels</option>
+                  <option value="INFO">INFO</option>
+                  <option value="SUCCESS">SUCCESS</option>
+                  <option value="WARN">WARN</option>
+                  <option value="ERROR">ERROR</option>
+                </select>
+                <button type="button" class="btn btn-ghost" id="pauseLogsBtn">Pause Logs</button>
+                <button type="button" class="btn btn-ghost" id="clearLogsBtn">Clear</button>
+              </div>
+            </div>
+            <div class="terminal-window" id="wsTerminalOutput"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: AI PRODUCT VISION & BULK UPLOAD -->
+        <section id="viewVisionUploader" class="view-section">
+
+          <div class="card" style="border-color:rgba(56,189,248,0.4);">
+            <div class="section-header">
+              <div>
+                <span class="section-title">Worldwide 1-Word Auto-Campaign (30 Tabs = 30 Unique Titles, Descriptions & Cities)</span>
+                <p style="font-size:0.78rem;color:#94a3b8;">Enter 1 keyword (e.g. Handyman) + 1 State (e.g. California) + Tab Count -> Auto-generates unique SEO titles & cities worldwide</p>
+              </div>
+            </div>
+            <form id="autoCampaignForm" class="form-grid">
+              <div class="field-group">
+                <label for="campKeyword">1-Word / Seed Title</label>
+                <input id="campKeyword" type="text" required value="Handyman" placeholder="e.g. Handyman, Plumber, Sofa, Laptop" />
+              </div>
+              <div class="field-group">
+                <label for="campCategory">Category</label>
+                <select id="campCategory">
+                  <option value="Home Services & Handyman">Home Services & Handyman</option>
+                  <option value="Furniture">Furniture</option>
+                  <option value="Electronics & Computers">Electronics & Computers</option>
+                  <option value="Mobile Phones & Accessories">Mobile Phones & Accessories</option>
+                  <option value="Vehicles">Vehicles</option>
+                  <option value="Property Rentals">Property Rentals</option>
+                  <option value="Tools & Home Improvement">Tools & Home Improvement</option>
+                  <option value="Miscellaneous">Miscellaneous</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="campState">State / Region (Auto-Expands Cities)</label>
+                <input id="campState" type="text" required value="California" placeholder="e.g. California, Texas, Florida, Ontario, UK" />
+              </div>
+              <div class="field-group">
+                <label for="campTabCount">How Many Tabs / Listings?</label>
+                <select id="campTabCount">
+                  <option value="10">10 Tabs (10 Unique Titles & Cities)</option>
+                  <option value="20">20 Tabs (20 Unique Titles & Cities)</option>
+                  <option value="30" selected>30 Tabs (30 Unique Titles & Cities)</option>
+                  <option value="50">50 Tabs (50 Unique Titles & Cities)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="campPrice">Starting Price</label>
+                <input id="campPrice" type="number" min="1" value="99" />
+              </div>
+              <div class="field-group">
+                <label for="campCurrency">Currency</label>
+                <select id="campCurrency">
+                  <option value="USD" selected>USD ($)</option>
+                  <option value="CAD">CAD ($)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="AED">AED</option>
+                  <option value="AUD">AUD ($)</option>
+                  <option value="PKR">PKR</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="campLang">Language</label>
+                <select id="campLang">
+                  <option value="ENGLISH" selected>English (Worldwide)</option>
+                  <option value="ROMAN_URDU">Roman Urdu</option>
+                  <option value="URDU">Urdu</option>
+                </select>
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary" id="runAutoCampaignBtn">Generate 30 Unique Listings</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title">1. AI Product Vision & Multi-City Generator</span>
+              </div>
+              <form id="visionUploadForm" style="display:flex;flex-direction:column;gap:0.9rem;">
+                <div class="dropzone" id="photoDropzone">
+                  <strong>Drop 1–10 Product Photos Here or Click to Browse</strong>
+                  <p style="font-size:0.78rem;color:#94a3b8;margin-top:0.25rem;">
+                    Vision AI auto-detects brand, model, color & condition + strips EXIF & modifies perceptual dHash
+                  </p>
+                  <input type="file" id="productPhotosInput" multiple accept="image/*" style="display:none;" />
+                  <div class="thumb-strip" id="photoThumbStrip"></div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label for="upTitleHint">Optional Product Hint</label>
+                    <input id="upTitleHint" type="text" placeholder="e.g. iPhone 13 Pro 256GB / Desi Sidr Honey 1kg" />
+                  </div>
+                  <div class="field-group">
+                    <label for="upBasePrice">Target Price (PKR)</label>
+                    <input id="upBasePrice" type="number" required min="1" value="4500" />
+                  </div>
+                  <div class="field-group">
+                    <label for="upMinPrice">Messenger Min Floor Price</label>
+                    <input id="upMinPrice" type="number" min="1" value="3950" />
+                  </div>
+                  <div class="field-group">
+                    <label for="upLanguage">Description Language</label>
+                    <select id="upLanguage">
+                      <option value="ROMAN_URDU">Roman Urdu (High Conversion)</option>
+                      <option value="ENGLISH">English</option>
+                      <option value="URDU">Urdu Script (اردو)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="upTargetCities">Target Cities (semicolon separated)</label>
+                    <input id="upTargetCities" type="text" value="Lahore, Pakistan;Karachi, Pakistan;Islamabad, Pakistan" />
+                  </div>
+                  <div class="field-group">
+                    <label for="upRadiusKm">Target Radius (km)</label>
+                    <input id="upRadiusKm" type="number" min="5" max="200" value="40" />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="upRawNotes">Rough Specs / Delivery & Warranty Notes</label>
+                  <textarea id="upRawNotes" rows="2" placeholder="10/10 condition, Cash on Delivery available, 7 days warranty..."></textarea>
+                </div>
+
+                <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.84rem;">
+                  <input id="upCodToggle" type="checkbox" checked style="width:auto;" />
+                  Include Cash on Delivery (COD) & Nationwide Dispatch Call-to-Action
+                </label>
+
+                <button type="submit" class="btn btn-primary" id="visionSubmitBtn">
+                  Generate AI Listing & Multi-City Queue
+                </button>
+              </form>
+
+              <div id="aiGeneratedPreviewBox" class="cron-card" style="display:none;margin-top:1rem;"></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:1.25rem;">
+              <div class="card">
+                <div class="section-header">
+                  <span class="section-title">2. Bulk CSV / Excel (.xlsx) Importer</span>
+                </div>
+                <form id="csvBulkImportForm" style="display:flex;flex-direction:column;gap:0.85rem;">
+                  <div class="field-group">
+                    <label for="bulkCsvFile">Catalog File (.csv or .xlsx)</label>
+                    <input id="bulkCsvFile" type="file" accept=".csv,.xlsx,.xls" />
+                  </div>
+                  <div class="field-group">
+                    <label for="bulkDefaultCities">Default Target Cities</label>
+                    <input id="bulkDefaultCities" type="text" value="Lahore, Pakistan;Karachi, Pakistan" />
+                  </div>
+                  <div class="field-group">
+                    <label for="bulkLanguage">Copy Language</label>
+                    <select id="bulkLanguage">
+                      <option value="ROMAN_URDU">Roman Urdu</option>
+                      <option value="ENGLISH">English</option>
+                      <option value="URDU">Urdu</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-success">Import Bulk File into Queue</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="section-header">
+                  <span class="section-title">3. Shopify / WooCommerce Live Sync</span>
+                </div>
+                <form id="shopifySyncForm" style="display:flex;flex-direction:column;gap:0.75rem;">
+                  <div class="field-group">
+                    <label for="shpDomain">Shopify Store Domain</label>
+                    <input id="shpDomain" type="text" placeholder="your-store.myshopify.com" />
+                  </div>
+                  <div class="field-group">
+                    <label for="shpToken">Admin API Access Token</label>
+                    <input id="shpToken" type="password" placeholder="shpat_..." />
+                  </div>
+                  <div class="field-group">
+                    <label for="shpCities">Target Cities</label>
+                    <input id="shpCities" type="text" value="Lahore, Pakistan;Karachi, Pakistan" />
+                  </div>
+                  <button type="submit" class="btn btn-ghost">Sync Store Products & Stock</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: LISTINGS & APPROVAL QUEUE -->
+        <section id="viewListingsQueue" class="view-section">
+          <div class="card">
+            <div class="section-header">
+              <span class="section-title">Marketplace Listings, Image Hash Status & Approval Queue</span>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <select id="listingStatusFilter" style="width:auto;">
+                  <option value="">All Statuses</option>
+                  <option value="PENDING_APPROVAL">Pending Approval</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="QUEUED">Queued</option>
+                  <option value="ACTIVE">Active Live</option>
+                  <option value="SOLD">Sold</option>
+                </select>
+                <button type="button" class="btn btn-amber" id="approveAllBtn">1-Click Approve All Drafts</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title & Hash Verification</th>
+                    <th>Target City</th>
+                    <th>Price</th>
+                    <th>Seller Account</th>
+                    <th>Status</th>
+                    <th>Performance</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="listingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: MULTI-ACCOUNT STEALTH MANAGER -->
+        <section id="viewAccountsManager" class="view-section">
+          <div class="card">
+            <div class="section-header">
+              <span class="section-title">Add Isolated Facebook Seller Profile</span>
+            </div>
+            <form id="addAccountForm" class="form-grid">
+              <div class="field-group">
+                <label for="accName">Profile Label</label>
+                <input id="accName" type="text" required placeholder="Store Profile 01 - Lahore" />
+              </div>
+              <div class="field-group">
+                <label for="accIdentifier">FB Email / Phone</label>
+                <input id="accIdentifier" type="text" required placeholder="+92300..." />
+              </div>
+              <div class="field-group">
+                <label for="accCity">Default City</label>
+                <input id="accCity" type="text" value="Lahore, Pakistan" />
+              </div>
+              <div class="field-group">
+                <label for="accTier">Account Age Tier</label>
+                <select id="accTier">
+                  <option value="AGED">Aged Account (15–25/day)</option>
+                  <option value="NEW">New Warmup Account (5–8/day)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="accLimit">Daily Post Cap</label>
+                <input id="accLimit" type="number" min="1" max="50" value="15" />
+              </div>
+              <div class="field-group">
+                <label for="accProxy">Dedicated Proxy (Optional)</label>
+                <input id="accProxy" type="text" placeholder="http://user:pass@ip:port" />
+              </div>
+              <div class="field-group">
+                <label for="accProfileDir">Custom Local Chrome Profile Path (Desktop Optional)</label>
+                <input id="accProfileDir" type="text" placeholder="Leave blank for auto isolated profile" />
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">Create Isolated Profile</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="kpi-grid" id="accountsGridContainer"></div>
+        </section>
+
+        <!-- VIEW 5: DAILY AUTOMATED SCHEDULER, PRICING & MESSENGER AI -->
+        <section id="viewSchedulerIntel" class="view-section">
+          <div class="card">
+            <div class="section-header">
+              <span class="section-title">Daily Autonomous APScheduler Checklist (08:00 • 09:00 • 10:00 • 18:00)</span>
+            </div>
+            <div class="checklist-grid" id="dailyCronChecklist"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title">Market Competitor & Pricing Intelligence</span>
+              </div>
+              <form id="competitorScanForm" class="form-grid">
+                <div class="field-group">
+                  <label for="scanQuery">Product Search Query</label>
+                  <input id="scanQuery" type="text" required value="AirPods Pro 2 ANC" />
+                </div>
+                <div class="field-group">
+                  <label for="scanCity">City</label>
+                  <input id="scanCity" type="text" value="Lahore" />
+                </div>
+                <div class="field-group">
+                  <label for="scanTargetPrice">Your Base Price (PKR)</label>
+                  <input id="scanTargetPrice" type="number" value="4800" />
+                </div>
+                <div class="field-group" style="justify-content:flex-end;">
+                  <button type="submit" class="btn btn-primary">Scan Active Competitors</button>
+                </div>
+              </form>
+              <div id="competitorScanOutput"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title">Messenger Buyer Auto-Responder & Price Floor Test</span>
+              </div>
+              <form id="messengerSimForm" style="display:flex;flex-direction:column;gap:0.75rem;">
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label for="simBuyerName">Buyer Name</label>
+                    <input id="simBuyerName" type="text" value="Usman Tariq" />
+                  </div>
+                  <div class="field-group">
+                    <label for="simProdTitle">Product</label>
+                    <input id="simProdTitle" type="text" value="Pure Sidr Honey 1kg Jar" />
+                  </div>
+                  <div class="field-group">
+                    <label for="simListedPrice">Listed Price</label>
+                    <input id="simListedPrice" type="number" value="3500" />
+                  </div>
+                  <div class="field-group">
+                    <label for="simMinPrice">Strict Minimum Floor</label>
+                    <input id="simMinPrice" type="number" value="3100" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="simBuyerMsg">Buyer Message</label>
+                  <input id="simBuyerMsg" type="text" value="Bhai 2600 final lagao, Model Town Lahore bhej dein 0301-4567890" />
+                </div>
+                <button type="submit" class="btn btn-success">Test Negotiation & Lead Extraction</button>
+              </form>
+              <div id="messengerSimOutput"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <span class="section-title">Captured Buyer Inquiries & COD Phone/Address Leads</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Buyer</th>
+                    <th>Last Message</th>
+                    <th>Intent</th>
+                    <th>Phone</th>
+                    <th>Delivery Address</th>
+                    <th>AI Auto-Reply</th>
+                  </tr>
+                </thead>
+                <tbody id="inquiriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Approval Preview & Edit Modal -->
+  <div class="modal-backdrop" id="approvalPreviewModal">
+    <div class="modal-panel">
+      <div class="section-header">
+        <span class="section-title">Review, Edit & Approve Marketplace Draft</span>
+        <button type="button" class="btn btn-ghost" data-close-modal>Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div class="field-group">
+          <label for="editDraftTitle">SEO Optimized Title</label>
+          <input id="editDraftTitle" type="text" />
+        </div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="editDraftPrice">Price (PKR)</label>
+            <input id="editDraftPrice" type="number" />
+          </div>
+          <div class="field-group">
+            <label for="editDraftCity">Target City</label>
+            <input id="editDraftCity" type="text" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="editDraftDesc">Persuasive Description</label>
+          <textarea id="editDraftDesc" rows="7"></textarea>
+        </div>
+        <button type="button" class="btn btn-success" id="confirmApproveDraftBtn">
+          Approve & Add to Publishing Queue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie JSON Import Modal -->
+  <div class="modal-backdrop" id="cookieImportModal">
+    <div class="modal-panel">
+      <div class="section-header">
+        <span class="section-title">Import Facebook Session Cookies (JSON)</span>
+        <button type="button" class="btn btn-ghost" data-close-modal>Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        <textarea id="cookieJsonTextarea" rows="8" placeholder='[{"name":"c_user","value":"...","domain":".facebook.com"},{"name":"xs","value":"..."}]'></textarea>
+        <button type="button" class="btn btn-primary" id="saveCookiesJsonBtn">Save Persistent Session Cookies</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- API Keys & Non-Claude Brain Config Modal -->
+  <div class="modal-backdrop" id="apiKeysModal">
+    <div class="modal-panel">
+      <div class="section-header">
+        <span class="section-title">AI Brain & API Keys Setup (Non-Claude Stack)</span>
+        <button type="button" class="btn btn-ghost" data-close-modal>Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div id="apiKeyStatusSummary" style="font-size:0.8rem;color:#94a3b8;">Checking configured keys...</div>
+        <div class="field-group">
+          <label for="inputBackendServerUrl">Backend Server URL (Android APK / Remote PC IP, blank = same origin)</label>
+          <input id="inputBackendServerUrl" type="text" placeholder="e.g. http://192.168.1.10:8000" />
+        </div>
+        <div class="field-group">
+          <label for="inputOpenRouterKey">OpenRouter API Key (Primary Gateway — Vision + Copy + Messenger)</label>
+          <input id="inputOpenRouterKey" type="password" placeholder="sk-or-v1-... (leave blank to keep existing)" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;">
+          <div class="field-group">
+            <label for="inputOpenRouterTextModel">OpenRouter Text Model</label>
+            <input id="inputOpenRouterTextModel" type="text" value="google/gemini-2.5-flash" />
+          </div>
+          <div class="field-group">
+            <label for="inputOpenRouterVisionModel">OpenRouter Vision Model</label>
+            <input id="inputOpenRouterVisionModel" type="text" value="google/gemini-2.5-flash" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="inputGeminiKey">Google Gemini API Key (Fallback)</label>
+          <input id="inputGeminiKey" type="password" placeholder="AIza... (leave blank to keep existing)" />
+        </div>
+        <div class="field-group">
+          <label for="inputOpenAiKey">OpenAI API Key (Fallback)</label>
+          <input id="inputOpenAiKey" type="password" placeholder="sk-... (leave blank to keep existing)" />
+        </div>
+        <div class="field-group">
+          <label for="inputOllamaUrl">Local Ollama / vLLM Base URL (Free Local AI)</label>
+          <input id="inputOllamaUrl" type="text" value="http://localhost:11434/v1" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+          <button type="button" class="btn btn-primary" id="saveApiKeysBtn">Save Keys Live</button>
+          <button type="button" class="btn btn-success" id="testOpenRouterBtn">Test OpenRouter</button>
+          <button type="button" class="btn btn-ghost" id="testGeminiBtn">Test Gemini</button>
+          <button type="button" class="btn btn-ghost" id="testOpenAiBtn">Test OpenAI</button>
+          <button type="button" class="btn btn-ghost" id="testOllamaBtn">Test Ollama</button>
+        </div>
+        <div id="apiTestResultBox" style="font-size:0.8rem;color:#cbd5e1;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

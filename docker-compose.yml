@@ -1,0 +1,31 @@
+services:
+  marketplace-agent:
+    build: .
+    container_name: fb-marketplace-ai-agent
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - USE_XVFB_DISPLAY=true
+      - PLAYWRIGHT_HEADLESS=false
+      - TZ=Asia/Karachi
+    volumes:
+      - ./storage:/app/storage
+    shm_size: "2gb"
+
+  # Optional PostgreSQL database for high-volume cloud deployments
+  # Uncomment and set DATABASE_URL=postgresql+psycopg2://postgres:secret@postgres:5432/fb_marketplace in .env
+  # postgres:
+  #   image: postgres:16-alpine
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: fb_marketplace
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: secret
+  #   volumes:
+  #     - pg_data:/var/lib/postgresql/data
+  #
+  # volumes:
+  #   pg_data:

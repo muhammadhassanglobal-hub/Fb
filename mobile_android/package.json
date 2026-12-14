@@ -1,0 +1,19 @@
+{
+  "name": "fb-marketplace-ai-android",
+  "version": "1.0.0",
+  "description": "Android Capacitor Wrapper for Autonomous FB Marketplace AI Agent",
+  "scripts": {
+    "android:init": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/camera": "^6.0.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/push-notifications": "^6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
