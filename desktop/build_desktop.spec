@@ -9,8 +9,11 @@ if ROOT not in sys.path:
 
 datas = [
     (os.path.join(ROOT, "frontend"), "frontend"),
-    (os.path.join(ROOT, ".env.example"), "."),
 ]
+env_example_path = os.path.join(ROOT, ".env.example")
+if os.path.exists(env_example_path):
+    datas.append((env_example_path, "."))
+
 binaries = []
 hiddenimports = [
     "uvicorn.logging",
