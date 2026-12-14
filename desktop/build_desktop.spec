@@ -1,9 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
+import sys
 from PyInstaller.utils.hooks import collect_all, collect_submodules
 
+ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
 datas = [
-    ("frontend", "frontend"),
-    (".env.example", "."),
+    (os.path.join(ROOT, "frontend"), "frontend"),
+    (os.path.join(ROOT, ".env.example"), "."),
 ]
 binaries = []
 hiddenimports = [
@@ -32,8 +38,8 @@ for pkg in ("webview", "playwright", "cv2", "PIL"):
     hiddenimports += tmp_ret[2]
 
 a = Analysis(
-    ["run_desktop.py"],
-    pathex=["."],
+    [os.path.join(ROOT, "run_desktop.py")],
+    pathex=[ROOT],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
